@@ -14,7 +14,7 @@ export default defineConfig({
   },
   build: {
     // Output goes to a dedicated folder in the backend. emptyOutDir only clears this folder.
-    outDir: 'C:/Users/sandi/OneDrive/Documents/Freelance/sample_flask_project/ui_dist',
+    outDir: 'ui_dist',
     emptyOutDir: true, // required because outDir is outside this project
   },
 })
