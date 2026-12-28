@@ -28,7 +28,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Things that will mislead you
 
-- The README's Axios section is stale. It shows `import { http, setAuthToken, ApiError } from "@/lib/http"`, which does not exist. The real export is the default `api` from `@/src/lib/http/client`.
 - The README's "Expanding the Oxlint configuration" section describes type-aware linting, which is not enabled in `.oxlintrc.json`.
 - `.env` is tracked in git. It currently holds only local URLs, but don't add secrets to it.
 

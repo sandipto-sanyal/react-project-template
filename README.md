@@ -76,42 +76,60 @@ const CreatePost = () => {
 export default CreatePost;
 ```
 
-## Advanced Usages with common Lib
-### Get Method
+## Project API client
+
+The app uses a preconfigured axios instance from `src/lib/http/client.ts`. Import its default export, `api`, rather than the global `axios`:
+
 ```typescript
-import { http, setAuthToken, ApiError } from "@/lib/http";
-
-setAuthToken(token);
-const users = await http.get<User[]>("/users");
-await http.post("/users", { name: "Ada" });
-
-try {
-  await http.delete(`/users/${id}`);
-} catch (err) {
-  if (err instanceof ApiError && err.status === 404) { /* ... */ }
-}
+import api from "@/src/lib/http/client";
 ```
-### POST
-#### Raw JSON
-```typescript
-import  api  from "@/src/lib/http/client"
 
-interface CreateUserPayload { name: string; email: string; roles: string[]; }
+The instance is configured as follows:
+- `baseURL` comes from `VITE_API_BASE_URL` (see `.env`).
+- `withCredentials: true`, so cookies are sent to the backend. There is no token helper; authentication relies on cookies.
+- `Content-Type: application/json` is the default header.
+
+### GET
+```typescript
 interface User { id: string; name: string; email: string; roles: string[]; }
 
-const user = await api.post<User, CreateUserPayload>("/users", {
+const { data: users } = await api.get<User[]>("/users");
+```
+
+### POST (JSON)
+```typescript
+const { data: user } = await api.post<User>("/users", {
   name: "Ada",
   email: "ada@example.com",
   roles: ["admin"],
 });
 ```
-#### FORMDATA - Multipart
+
+The first generic is the response type. The request body is inferred from the argument.
+
+### DELETE and error handling
+```typescript
+import { isAxiosError } from "axios";
+
+try {
+  await api.delete(`/users/${id}`);
+} catch (err) {
+  if (isAxiosError(err) && err.response?.status === 404) {
+    // handle not found
+  }
+}
+```
+
+### POST (FormData / multipart)
+The default `Content-Type: application/json` header breaks `FormData` bodies, so clear it for that request. Leaving it unset lets the browser add `multipart/form-data` with the correct boundary.
+
 ```typescript
 const form = new FormData();
 form.append("userId", "42");
 form.append("avatar", file);          // File from <input type="file">
 form.append("caption", "Profile photo");
 
-const result = await api.post<{ id: string; url: string }, FormData>("/users/avatar", form);
+const { data } = await api.post<{ id: string; url: string }>("/users/avatar", form, {
+  headers: { "Content-Type": undefined },
+});
 ```
-
